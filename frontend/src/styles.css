@@ -6,3 +6,20 @@ input, button { font: inherit; min-height: 44px; padding: 0 12px; }
 .primary:disabled { opacity: .5; }
 .result { font-size: 20px; font-weight: 700; }
 .error { color: #d6402b; }
+
+/* 결제 완료 후 유료 풀이 */
+.done { font-size: 14px; color: #6b6560; margin: 0 0 12px; }
+.paid { background: #fff7ef; border-radius: 12px; padding: 22px; }
+.paid h1 { font-family: "Noto Serif KR", serif; margin: 0 0 4px; }
+.paid h2 { font: 700 20px "Noto Serif KR", serif; color: #9b1c1c; margin: 22px 0 6px; }
+.paid p { margin: 0; line-height: 1.7; }
+.paid .sub { color: #6b6560; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; margin-top: 20px; }
+.card { border: 1px solid #e7ddd2; border-radius: 10px; padding: 14px; background: #fff; line-height: 1.6; }
+.card b { display: block; margin-bottom: 4px; }
+.months { display: grid; gap: 0 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.mo { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; border-bottom: 1px solid #eee3d8; padding: 8px 0; font-size: 15px; }
+.mo b { font-family: "Noto Serif KR", serif; }
+.mo small { display: block; color: #7a6f66; font-size: 13px; }
+.mo.hot b, .mo.hot span { color: #9b1c1c; }
+.paid .fine { font-size: 13px; color: #7a6f66; margin-top: 16px; }
