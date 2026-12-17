@@ -1,0 +1,86 @@
+/* 첫 화면 (사주 MVP 디자인) */
+.home {
+  --ink: #1c1a19; --mute: #6b6560; --line: #e7e1da; --panel: #faf7f3; --red: #9b1c1c; --acc: #c2410c;
+  --wood: #2f8f5b; --fire: #d6402b; --earth: #c99412; --metal: #7c838a; --water: #24477f;
+  color: var(--ink); line-height: 1.6;
+}
+.home *, .home *::before, .home *::after { box-sizing: border-box; min-width: 0; }
+.home h1, .home h2, .home h3 { font-family: "Noto Serif KR", serif; line-height: 1.15; margin: 0; }
+.home :focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.hwrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+.hero { background: var(--red); color: #fff7ef; padding: 28px 0 26px; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); }
+.hero p { margin: 8px 0 0; opacity: .9; max-width: 60ch; }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-weight: 700; }
+.seal { width: 40px; height: 40px; border: 2px solid #fff7ef; border-radius: 6px; display: grid; place-items: center; font-family: "Noto Serif KR", serif; font-size: 20px; }
+
+.home .form { background: var(--panel); border-bottom: 1px solid var(--line); padding: 22px 0; }
+.home .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; align-items: end; }
+.home .form label, .home .lbl { display: block; font-size: 14px; color: var(--mute); margin-bottom: 6px; }
+.home .form input:not([type=radio]):not([type=checkbox]) { width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 16px; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+.home .seg label { flex: 1; margin: 0; color: var(--ink); font-size: 15px; }
+.seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg span { display: grid; place-items: center; min-height: 44px; cursor: pointer; }
+.seg input:checked + span { background: var(--red); color: #fff; }
+.seg input:focus-visible + span { outline: 3px solid var(--acc); outline-offset: -3px; }
+.home .form .chk { display: flex; gap: 8px; align-items: center; min-height: 44px; color: var(--ink); margin: 0; font-size: 16px; }
+.chk input { width: 20px; height: 20px; min-height: 0; padding: 0; }
+.go { min-height: 48px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-weight: 700; cursor: pointer; padding: 0 22px; }
+.err { color: var(--fire); font-size: 14px; margin: 10px 0 0; min-height: 1em; }
+.note { font-size: 13px; color: var(--mute); margin: 10px 0 0; }
+
+.res { padding-top: 30px; padding-bottom: 10px; }
+.who { font-size: 15px; color: var(--mute); margin: 0 0 6px; }
+.res h2 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 22px; }
+.pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; max-width: 640px; }
+.pl { text-align: center; }
+.pl h3 { font: 500 14px "Noto Sans KR", sans-serif; color: var(--mute); margin-bottom: 8px; }
+.ch { border-radius: 10px; color: #fff; padding: 10px 4px; margin-bottom: 8px; }
+.ch b { display: block; font: 700 clamp(30px, 7vw, 46px)/1.1 "Noto Serif KR", serif; }
+.ch small { font-size: 13px; opacity: .92; }
+.ch.me { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--acc); }
+.tg { font-size: 13px; color: var(--mute); min-height: 1.4em; }
+.e-목 { background: var(--wood); } .e-화 { background: var(--fire); } .e-토 { background: var(--earth); }
+.e-금 { background: var(--metal); } .e-수 { background: var(--water); }
+.ch.empty { background: var(--panel); color: var(--mute); border: 1px dashed var(--line); }
+.legend { font-size: 13px; color: var(--mute); margin: 12px 0 0; }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 34px; padding-top: 26px; padding-bottom: 26px; }
+.blk h3 { font-size: 24px; margin-bottom: 14px; }
+.bar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 34px; gap: 10px; align-items: center; margin: 9px 0; font-size: 15px; }
+.bar i { display: block; height: 16px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar i u { display: block; height: 100%; transition: width .5s; }
+.bar em { font-style: normal; text-align: right; font-weight: 700; }
+.tips { margin: 14px 0 0; padding: 0; list-style: none; }
+.tips li { border-left: 3px solid var(--acc); padding: 4px 0 4px 12px; margin: 10px 0; }
+.icon { font-family: "Noto Serif KR", serif; font-size: 56px; line-height: 1; color: var(--red); float: right; margin: 0 0 6px 14px; }
+.blk p { margin: 0 0 10px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 12px 0 0; }
+.kv dt { color: var(--mute); } .kv dd { margin: 0; }
+
+.luck { padding-top: 10px; padding-bottom: 26px; }
+.luck h3 { font-size: 24px; margin-bottom: 6px; }
+.luck p { color: var(--mute); margin: 0 0 14px; font-size: 15px; }
+.steps { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+.st { flex: 0 0 86px; scroll-snap-align: start; border: 1px solid var(--line); border-radius: 10px; text-align: center; padding: 10px 4px; }
+.st b { display: block; font: 700 22px "Noto Serif KR", serif; }
+.st small { color: var(--mute); font-size: 13px; }
+.st.now { border: 2px solid var(--acc); background: var(--panel); }
+.st.now small { color: var(--acc); font-weight: 700; }
+
+.year { background: var(--red); color: #fff7ef; padding: 34px 0; }
+.year h3 { font-size: clamp(24px, 3.6vw, 34px); margin-bottom: 10px; }
+.free { font-size: 18px; max-width: 62ch; margin: 0 0 20px; }
+.lock { position: relative; background: #fff7ef; color: var(--ink); border-radius: 12px; padding: 20px; overflow: hidden; }
+.lock .blur { filter: blur(5px); user-select: none; pointer-events: none; }
+.lock .blur h4 { margin: 0 0 6px; font-size: 17px; }
+.lock .blur p { margin: 0 0 14px; font-size: 15px; }
+.cta { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: linear-gradient(transparent, rgba(255, 247, 239, .85) 35%); }
+.cta button { min-height: 52px; padding: 0 26px; border: 0; border-radius: 10px; background: var(--red); color: #fff; font-weight: 700; font-size: 17px; cursor: pointer; }
+.cta small { display: block; margin-top: 8px; color: var(--mute); font-size: 13px; }
+
+.foot { padding-top: 26px; padding-bottom: 40px; color: var(--mute); font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) { .home * { transition: none !important; } }
