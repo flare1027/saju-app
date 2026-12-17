@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/saju;MODE=Oracle
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+
+toss:
+  # 결제위젯 연동 키의 시크릿 키 (test_gsk_로 시작). 코드에 직접 쓰지 말고 환경변수로 넣으세요.
+  secret-key: ${TOSS_SECRET_KEY}
+  confirm-url: https://api.tosspayments.com/v1/payments/confirm
+
+app:
+  # 결제 성공/실패 후 돌아올 프론트엔드 주소
+  frontend-origin: http://localhost:5173

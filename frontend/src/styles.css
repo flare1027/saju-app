@@ -1,0 +1,8 @@
+body { margin: 0; font-family: "Noto Sans KR", system-ui, sans-serif; color: #1c1a19; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 32px 20px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+input, button { font: inherit; min-height: 44px; padding: 0 12px; }
+.primary { background: #9b1c1c; color: #fff; border: 0; border-radius: 8px; padding: 0 20px; margin-top: 16px; }
+.primary:disabled { opacity: .5; }
+.result { font-size: 20px; font-weight: 700; }
+.error { color: #d6402b; }
