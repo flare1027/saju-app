@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { confirmPayment, getReading } from '../api.js';
+import AiReading from './AiReading.jsx';
 
 export default function SuccessPage() {
   const [params] = useSearchParams();
@@ -87,6 +88,7 @@ export default function SuccessPage() {
           2026년(병오년)의 마지막 달이에요. 붉게 표시된 달은 내 일지와 부딪히는 달이에요.
         </p>
       </section>
+      <AiReading orderId={state.orderId} />
       {state.receiptUrl && <p><a href={state.receiptUrl} target="_blank" rel="noreferrer">영수증 보기</a></p>}
       <p><Link to="/">처음으로</Link></p>
     </main>

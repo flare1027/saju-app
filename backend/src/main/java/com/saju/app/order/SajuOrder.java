@@ -32,13 +32,30 @@ public class SajuOrder {
     private LocalDateTime createdAt;
     private LocalDateTime paidAt;
 
+    /** 서버가 검사를 마친 사주 원국 (예: "신미,신축,기유,경오,1"). AI 풀이에 쓴다 */
+    @Column(length = 40)
+    private String chart;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 12)
+    private AiStatus aiStatus;
+
+    @Lob
+    private String aiReading;
+
+    private LocalDateTime aiStartedAt;
+    private Integer aiAttempts;
+
     protected SajuOrder() { }
 
-    public SajuOrder(String orderId, Product product, String birthInfo) {
+    public SajuOrder(String orderId, Product product, String birthInfo, String chart) {
         this.orderId = orderId;
         this.product = product;
         this.amount = product.getPrice();
         this.birthInfo = birthInfo;
+        this.chart = chart;
+        this.aiStatus = AiStatus.NONE;
+        this.aiAttempts = 0;
         this.status = OrderStatus.READY;
         this.createdAt = LocalDateTime.now();
     }
@@ -57,4 +74,8 @@ public class SajuOrder {
     public OrderStatus getStatus() { return status; }
     public String getBirthInfo() { return birthInfo; }
     public String getPaymentKey() { return paymentKey; }
+    public String getChart() { return chart; }
+    public AiStatus getAiStatus() { return aiStatus == null ? AiStatus.NONE : aiStatus; }
+    public String getAiReading() { return aiReading; }
+    public int getAiAttempts() { return aiAttempts == null ? 0 : aiAttempts; }
 }

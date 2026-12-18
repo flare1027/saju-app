@@ -13,6 +13,7 @@ backend/    Spring Boot 3.4.5 + JPA + H2 파일 DB(backend/data/) · Java 17 · 
   order/           주문 생성·조회 (금액은 서버의 Product enum으로만 결정)
   payment/         토스 결제 승인 (/api/payments/confirm)
   reading/         유료 풀이 (/api/orders/{id}/reading, PAID 주문만)
+                   AI 풀이 (/api/orders/{id}/ai-reading, Claude Opus 5.5 · 5대 고전 지시문 = AiPrompt.java)
 ```
 
 ## 실행·검증
@@ -27,6 +28,8 @@ backend/    Spring Boot 3.4.5 + JPA + H2 파일 DB(backend/data/) · Java 17 · 
 
 - **비밀정보:** 토스 시크릿 키(`TOSS_SECRET_KEY`), `frontend/.env` 값을 출력·파일 기록·커밋하지 않는다. 사용자에게 키를 채팅에 붙여 달라고 하지 않는다. 키는 Windows 사용자 환경변수 또는 실행 터미널에서만 넣는다.
 - **유료 풀이 문구는 백엔드(`reading/NewYearReading.java`)에만 둔다.** 프론트 코드에 넣으면 결제 없이 볼 수 있다.
+- **AI 풀이:** API 키는 `ANTHROPIC_API_KEY` 사용자 환경변수로만 넣는다 (토스 키와 같은 규칙). 실제 AI 호출은 1회 약 300~450원이 드므로 테스트 전에 사용자에게 묻는다. 프론트가 보낸 사주(`chart`)는 서버가 `Chart.parse`로 검사한 값만 프롬프트에 넣는다. 한 주문에 한 번만 만들고 DB에 저장한다 (실패 시 최대 3번).
+- **시간 보정:** 국내 사주 관례대로 태어난 시간에서 기본 30분을 뺀다(`compute.js`, 경도 127.5°). 0시~0시 30분 출생은 일주가 전날이 되므로, 주문의 `birthInfo` 날짜는 계산된 일주에 맞춘 날짜로 보낸다 (서버는 그 날짜로 일주를 다시 계산한다).
 - **결제 금액은 서버가 정한다.** 프론트에서 보낸 금액을 믿지 않는다.
 - **Gradle wrapper는 8.14.3으로 고정.** VS Code가 9.x로 올리려 해도 따르지 않는다 (Spring Boot 3.4.5와 맞지 않을 수 있다).
 - 서버는 기본으로 127.0.0.1에서만 접속을 받는다 (`SERVER_ADDRESS`로 변경). 배포 전에는 `/h2-console`을 끄고 DB를 바꿔야 한다.

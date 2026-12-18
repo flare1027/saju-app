@@ -33,6 +33,91 @@ public final class Ganji {
         return new Pillar(STEMS.charAt(idx % 10), BRANCHES.charAt(idx % 12));
     }
 
+    /** "갑자"처럼 두 글자 간지가 실제로 있는 조합인지 (천간·지지의 음양이 같아야 한다) */
+    public static boolean isValid(String ganji) {
+        if (ganji == null || ganji.length() != 2) return false;
+        int s = STEMS.indexOf(ganji.charAt(0)), b = BRANCHES.indexOf(ganji.charAt(1));
+        return s >= 0 && b >= 0 && s % 2 == b % 2;
+    }
+
+    public static Pillar of(String ganji) {
+        if (!isValid(ganji)) throw new IllegalArgumentException("간지가 아니에요: " + ganji);
+        return new Pillar(ganji.charAt(0), ganji.charAt(1));
+    }
+
+    /** 60갑자 순서 번호 (갑자 = 0) */
+    public static int index(Pillar p) {
+        return Math.floorMod(6 * STEMS.indexOf(p.stem()) - 5 * BRANCHES.indexOf(p.branch()), 60);
+    }
+
+    public static Pillar byIndex(int idx) {
+        int i = Math.floorMod(idx, 60);
+        return new Pillar(STEMS.charAt(i % 10), BRANCHES.charAt(i % 12));
+    }
+
+    public static boolean isYang(char stem) {
+        return STEMS.indexOf(stem) % 2 == 0;
+    }
+
+    /** 월두법: 연간과 월지로 정해지는 월간 */
+    public static char monthStem(char yearStem, char monthBranch) {
+        int s = (STEMS.indexOf(yearStem) % 5) * 2 + 2 + Math.floorMod(BRANCHES.indexOf(monthBranch) - 2, 12);
+        return STEMS.charAt(s % 10);
+    }
+
+    /** 시두법: 일간과 시지로 정해지는 시간 */
+    public static char hourStem(char dayStem, char hourBranch) {
+        int s = (STEMS.indexOf(dayStem) % 5) * 2 + BRANCHES.indexOf(hourBranch);
+        return STEMS.charAt(s % 10);
+    }
+
+    /** 해당 연도의 세운(연주). 입춘 이후 기준 */
+    public static Pillar yearPillar(int year) {
+        int idx = Math.floorMod(year - 4, 60);
+        return new Pillar(STEMS.charAt(idx % 10), BRANCHES.charAt(idx % 12));
+    }
+
+    /** 지장간: 여기 → 중기 → 정기 순 */
+    private static final String[] HIDDEN = {"임계", "계신기", "무병갑", "갑을", "을계무", "무경병", "병기정", "정을기", "무임경", "경신", "신정무", "무갑임"};
+
+    public static String hiddenStems(char branch) {
+        return HIDDEN[BRANCHES.indexOf(branch)];
+    }
+
+    /** 지지의 십신은 정기(지장간 마지막 글자)로 본다 */
+    public static String branchTenGod(char dayStem, char branch) {
+        String h = hiddenStems(branch);
+        return tenGod(dayStem, h.charAt(h.length() - 1));
+    }
+
+    private static final String[] STAGES = {"장생", "목욕", "관대", "건록", "제왕", "쇠", "병", "사", "묘", "절", "태", "양"};
+    /** 일간별 장생 자리 (갑~계) */
+    private static final String BIRTH = "해오인유인유사자신묘";
+
+    /** 일간 기준 12운성. 양간은 순행, 음간은 역행 */
+    public static String twelveStage(char dayStem, char branch) {
+        int s = STEMS.indexOf(dayStem);
+        int start = BRANCHES.indexOf(BIRTH.charAt(s));
+        int b = BRANCHES.indexOf(branch);
+        return STAGES[Math.floorMod(s % 2 == 0 ? b - start : start - b, 12)];
+    }
+
+    /** 일주(또는 연주) 기준 공망 두 지지 */
+    public static String voidBranches(Pillar p) {
+        int s = STEMS.indexOf(p.stem()), b = BRANCHES.indexOf(p.branch());
+        int idx = Math.floorMod(6 * s - 5 * b, 60);
+        int start = (idx - idx % 10) % 12;
+        return "" + BRANCHES.charAt((start + 10) % 12) + BRANCHES.charAt((start + 11) % 12);
+    }
+
+    public static char elementOfStem(char stem) {
+        return "목화토금수".charAt(STEMS.indexOf(stem) / 2);
+    }
+
+    public static char elementOfBranch(char branch) {
+        return "수토목목토화화토금금토수".charAt(BRANCHES.indexOf(branch));
+    }
+
     /** 일간(dayStem) 기준으로 본 다른 천간(other)의 십신 */
     public static String tenGod(char dayStem, char other) {
         int a = STEMS.indexOf(dayStem), b = STEMS.indexOf(other);

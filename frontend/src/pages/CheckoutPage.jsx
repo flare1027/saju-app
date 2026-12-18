@@ -17,7 +17,7 @@ export default function CheckoutPage() {
     (async () => {
       try {
         // 1) 서버에 주문 생성 (금액은 서버가 정한다)
-        const created = await createOrder('NEWYEAR_2027', params.get('birth'));
+        const created = await createOrder('NEWYEAR_2027', params.get('birth'), params.get('chart'));
         if (cancelled) return;
         setOrder(created);
 

@@ -8,8 +8,13 @@ async function request(url, options = {}) {
   return data;
 }
 
-export const createOrder = (product, birthInfo) =>
-  request('/api/orders', { method: 'POST', body: JSON.stringify({ product, birthInfo }) });
+export const createOrder = (product, birthInfo, chart) =>
+  request('/api/orders', { method: 'POST', body: JSON.stringify({ product, birthInfo, chart }) });
+
+// AI 풀이: start는 만들기 시작(또는 실패 후 다시 시도), get은 상태와 완성된 글
+export const startAiReading = (orderId) =>
+  request(`/api/orders/${encodeURIComponent(orderId)}/ai-reading`, { method: 'POST' });
+export const getAiReading = (orderId) => request(`/api/orders/${encodeURIComponent(orderId)}/ai-reading`);
 
 export const getOrder = (orderId) => request(`/api/orders/${encodeURIComponent(orderId)}`);
 

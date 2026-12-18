@@ -22,6 +22,7 @@ description: 사주 앱 백엔드(Spring Boot) 서버를 JDK 17로 켜고 http:/
      - **한 번만 등록 (추천):** 새 PowerShell 터미널에서 직접 실행. 등록 후 VS Code를 다시 켜야 적용된다.
        `[Environment]::SetEnvironmentVariable("TOSS_SECRET_KEY", "test_gsk_실제키", "User")`
      - **직접 켜기:** cmd 터미널에서 `cd C:\workspace\saju-app\backend` → `set TOSS_SECRET_KEY=test_gsk_실제키` → `gradlew.bat bootRun`
+   - AI 풀이용 `ANTHROPIC_API_KEY`도 같은 방법으로 **있는지만** 확인한다. 없어도 서버는 켠다. 다만 AI 풀이가 "만들지 못했어요"로 나온다고 알려 주고, 같은 방법(사용자 환경변수 등록)으로 넣으라고 안내한다.
 3. JDK 17 경로를 찾는다. 이 컴퓨터에는 Java 8도 설치돼 있어서, 명시하지 않으면 Gradle이 Java 8로 실행되어 실패할 수 있다.
    ```powershell
    (Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory | Where-Object Name -like 'jdk-17*' | Select-Object -First 1).FullName
@@ -31,6 +32,7 @@ description: 사주 앱 백엔드(Spring Boot) 서버를 JDK 17로 켜고 http:/
    $env:JAVA_HOME = "<3번에서 찾은 경로>"
    $env:Path = "$env:JAVA_HOME\bin;$env:Path"
    $env:TOSS_SECRET_KEY = [Environment]::GetEnvironmentVariable("TOSS_SECRET_KEY","User")
+   $env:ANTHROPIC_API_KEY = [Environment]::GetEnvironmentVariable("ANTHROPIC_API_KEY","User")
    .\gradlew.bat bootRun --console=plain
    ```
 5. 최대 3분 동안 출력에서 `Started SajuApplication` 또는 실패(`APPLICATION FAILED`, `BUILD FAILED`, `Exception`)를 기다린다.

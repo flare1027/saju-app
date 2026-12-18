@@ -1,7 +1,41 @@
-import { calculateFourPillars, getTenGod, lunarToSolar } from 'manseryeok';
-import { DAY, ELEMENTS, MANY, NONE, YEAR_FREE } from './content.js';
+import { calculateFourPillars, getBranchTenGod, getTenGod, getVoidBranches, lunarToSolar } from 'manseryeok';
+import { BIRTH_BRANCH, DAY, ELEMENTS, HIDDEN_STEMS, MANY, NONE, TWELVE_STAGES, YEAR_FREE } from './content.js';
 
 const pad = (n) => String(n).padStart(2, '0');
+
+const STEMS = '갑을병정무기경신임계';
+const BRANCHES = '자축인묘진사오미신유술해';
+const DAY_MS = 86400000;
+// 1992-10-24 = 계유일(60갑자 순번 9). 백엔드 Ganji.dayPillar와 같은 기준이다.
+const ANCHOR_UTC = Date.UTC(1992, 9, 24);
+
+function dayPillarOf(utcMs) {
+  const idx = (((9 + Math.round((utcMs - ANCHOR_UTC) / DAY_MS)) % 60) + 60) % 60;
+  return STEMS[idx % 10] + BRANCHES[idx % 12];
+}
+
+/** 입력 날짜 앞뒤 하루 중 계산된 일주와 같은 날짜를 "YYYY-MM-DD"로 돌려준다 */
+function dateOfDayPillar(solar, stem, branch) {
+  const base = Date.UTC(solar.year, solar.month - 1, solar.day);
+  const hit = [0, -1, 1].map((k) => base + k * DAY_MS).find((ms) => dayPillarOf(ms) === stem + branch) ?? base;
+  const d = new Date(hit);
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
+/** 일간(dayStem) 기준으로 본 지지(branch)의 12운성 */
+export function twelveStage(dayStem, branch) {
+  const start = BRANCHES.indexOf(BIRTH_BRANCH[dayStem]);
+  const b = BRANCHES.indexOf(branch);
+  const yang = STEMS.indexOf(dayStem) % 2 === 0;
+  return TWELVE_STAGES[((yang ? b - start : start - b) + 12) % 12];
+}
+
+/** 오늘 기준 만 나이 */
+function koreanManAge(solar) {
+  const now = new Date();
+  const beforeBirthday = now.getMonth() + 1 < solar.month || (now.getMonth() + 1 === solar.month && now.getDate() < solar.day);
+  return now.getFullYear() - solar.year - (beforeBirthday ? 1 : 0);
+}
 
 /**
  * 입력값으로 첫 화면에 필요한 사주 정보를 계산한다.
@@ -22,7 +56,13 @@ export function computeSaju(form) {
     year: y, month: mo, day: d, hour: hh, minute: mm,
     gender: form.gender, isLunar: lunar, isLeapMonth: lunar && form.leap,
   };
-  if (form.trueSolar && !unknownTime) info.trueSolarTime = { longitude: 126.978 };
+  // 한국 시계(동경 135°)는 실제 해 위치보다 약 30분 빠르다. 국내 사주 관례대로 기본 30분을 빼고(127.5°),
+  // 정밀 보정을 고르면 서울 경도와 계절별 균시차까지 반영한다. 과거 서머타임·표준시 변경은 둘 다 반영된다.
+  if (!unknownTime) {
+    info.trueSolarTime = form.trueSolar
+      ? { longitude: 126.978 }
+      : { longitude: 127.5, applyEquationOfTime: false };
+  }
 
   let r, solar;
   try {
@@ -44,6 +84,8 @@ export function computeSaju(form) {
       branch: r[k].earthlyBranch,
       element: r[k + 'Element'],
       tenGod: r.tenGods[k],
+      hidden: HIDDEN_STEMS[r[k].earthlyBranch],
+      stage: twelveStage(r.day.heavenlyStem, r[k].earthlyBranch),
       me: k === 'day',
     };
   });
@@ -70,14 +112,27 @@ export function computeSaju(form) {
   if (r.luckPillars) {
     let current = -1;
     r.luckPillars.pillars.forEach((p, i) => { if (age >= p.age) current = i; });
-    luck = { ...r.luckPillars, current, age };
+    const pillars = r.luckPillars.pillars.map((p) => ({
+      ...p,
+      stemTenGod: getTenGod(ds, p.pillar.heavenlyStem),
+      branchTenGod: getBranchTenGod(ds, p.pillar.earthlyBranch),
+    }));
+    luck = { ...r.luckPillars, pillars, current, age };
   }
 
   const yearTenGod = getTenGod(ds, '정');
-  const solarDate = `${solar.year}-${pad(solar.month)}-${pad(solar.day)}`;
+  // 보정으로 0시~0시 30분 출생은 일주가 전날로 바뀐다. 서버는 날짜로 일주를 다시 계산하므로 일주에 맞는 날짜를 보낸다.
+  const solarDate = dateOfDayPillar(solar, ds, db);
   const name = (form.name || '').trim();
 
   return {
+    name,
+    manAge: koreanManAge(solar),
+    birthLine: `${lunar ? '음력' : '양력'} ${y}년 ${mo}월 ${d}일 ${unknownTime ? '(시간 모름)' : pad(hh) + ':' + pad(mm)}`,
+    voids: {
+      day: getVoidBranches(ds, db),
+      year: getVoidBranches(r.year.heavenlyStem, r.year.earthlyBranch),
+    },
     who: `${name ? name + '님 · ' : ''}${lunar ? '음력' : '양력'} ${y}년 ${mo}월 ${d}일 ${unknownTime ? '(시간 모름)' : pad(hh) + ':' + pad(mm)}`,
     dayStem: ds,
     dayBranch: db,
@@ -92,5 +147,13 @@ export function computeSaju(form) {
     yearFree: YEAR_FREE[yearTenGod],
     // 주문에 저장할 값. 서버는 앞 10자리(양력 날짜)로 유료 풀이를 계산한다. 이름은 보내지 않는다.
     birthInfo: `${solarDate} ${unknownTime ? 'unknown' : pad(hh) + ':' + pad(mm)} ${form.gender === 'male' ? 'M' : 'F'} ${lunar ? 'L' : 'S'}`,
+    // AI 풀이용 사주 원국: 연·월·일·시주(모르면 -)·대운 시작 나이. 서버가 날짜와 맞는지 다시 검사한다
+    chart: r.luckPillars
+      ? [
+          ...['year', 'month', 'day'].map((k) => r[k].heavenlyStem + r[k].earthlyBranch),
+          unknownTime ? '-' : r.hour.heavenlyStem + r.hour.earthlyBranch,
+          r.luckPillars.startAge,
+        ].join(',')
+      : null,
   };
 }

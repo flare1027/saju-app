@@ -22,4 +22,9 @@ input, button { font: inherit; min-height: 44px; padding: 0 12px; }
 .mo b { font-family: "Noto Serif KR", serif; }
 .mo small { display: block; color: #7a6f66; font-size: 13px; }
 .mo.hot b, .mo.hot span { color: #9b1c1c; }
+.paid.ai { margin-top: 18px; }
+.paid.ai p { margin: 0 0 10px; }
+.paid.ai h3 { font: 700 17px "Noto Serif KR", serif; margin: 16px 0 4px; }
+.paid.ai ul { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; }
+.paid.ai .primary { width: auto; padding: 6px 14px; margin-left: 6px; }
 .paid .fine { font-size: 13px; color: #7a6f66; margin-top: 16px; }

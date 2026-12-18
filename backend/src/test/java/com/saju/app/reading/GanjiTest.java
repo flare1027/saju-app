@@ -29,6 +29,30 @@ class GanjiTest {
     }
 
     @Test
+    void chartDetailsMatchReferenceManseryeok() {
+        // 1992-02-03 13:10 (30분 보정) = 신미년 신축월 기유일 경오시. 기준 만세력 앱과 비교한 값
+        char ds = '기';
+        assertEquals("병기정", Ganji.hiddenStems('오'));
+        assertEquals("경신", Ganji.hiddenStems('유'));
+        assertEquals("계신기", Ganji.hiddenStems('축'));
+        assertEquals("정을기", Ganji.hiddenStems('미'));
+        assertEquals("건록", Ganji.twelveStage(ds, '오'));
+        assertEquals("장생", Ganji.twelveStage(ds, '유'));
+        assertEquals("묘", Ganji.twelveStage(ds, '축'));
+        assertEquals("관대", Ganji.twelveStage(ds, '미'));
+        assertEquals("편인", Ganji.branchTenGod(ds, '오'));
+        assertEquals("식신", Ganji.branchTenGod(ds, '유'));
+        assertEquals("비견", Ganji.branchTenGod(ds, '축'));
+        assertEquals("인묘", Ganji.voidBranches(Ganji.of("기유")));
+        assertEquals("술해", Ganji.voidBranches(Ganji.of("신미")));
+        assertEquals("병오", Ganji.yearPillar(2026).korean());
+        assertEquals("정미", Ganji.yearPillar(2027).korean());
+        assertTrue(Ganji.isValid("갑자"));
+        assertFalse(Ganji.isValid("갑축"));
+        assertFalse(Ganji.isValid("abc"));
+    }
+
+    @Test
     void readingMarksClashMonth() {
         // 경진일주: 일지 진(辰)은 술(戌)과 충 → 10월(경술월)이 표시돼야 한다
         NewYearReading.Result r = NewYearReading.of(LocalDate.parse("1990-05-15"));

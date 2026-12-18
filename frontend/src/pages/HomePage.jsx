@@ -10,28 +10,46 @@ const DEFAULT_FORM = {
 };
 
 const ELEMENT_COLOR = { 목: 'var(--wood)', 화: 'var(--fire)', 토: 'var(--earth)', 금: 'var(--metal)', 수: 'var(--water)' };
+const ELEMENT_HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
+const hanjaOf = (chars) => chars.map((c) => STEM_HANJA[c] ?? BRANCH_HANJA[c] ?? c).join('');
 
-function Pillar({ p }) {
-  if (p.unknown) {
-    return (
-      <div className="pl">
-        <h3>{p.title}</h3>
-        <div className="ch empty"><b>?</b><small>모름</small></div>
-        <div className="ch empty"><b>?</b><small>모름</small></div>
-        <div className="tg" />
-      </div>
-    );
-  }
-  return (
-    <div className="pl">
-      <h3>{p.title}</h3>
+/** 만세력 표: 열 = 시주·일주·월주·연주, 행 = 십신·천간·지지·십신·지장간·12운성 */
+function ManseTable({ pillars }) {
+  const cell = (p, render, empty = '?') => (p.unknown ? <span className="unk">{empty}</span> : render(p));
+  const rows = [
+    ['천간 십신', (p) => <span className={p.me ? 'me-label' : ''}>{p.me ? '일간(나)' : p.tenGod.stem}</span>, ''],
+    ['천간', (p) => (
       <div className={`ch e-${p.element.stem}${p.me ? ' me' : ''}`}>
         <b>{STEM_HANJA[p.stem]}</b><small>{p.stem} · {ELEMENT_NAME[p.element.stem]}</small>
       </div>
+    )],
+    ['지지', (p) => (
       <div className={`ch e-${p.element.branch}`}>
         <b>{BRANCH_HANJA[p.branch]}</b><small>{p.branch} · {ELEMENT_NAME[p.element.branch]}</small>
       </div>
-      <div className="tg">{p.tenGod.stem} / {p.tenGod.branch}</div>
+    )],
+    ['지지 십신', (p) => p.tenGod.branch, ''],
+    ['지장간', (p) => <span className="hj">{hanjaOf(p.hidden)}</span>, ''],
+    ['12운성', (p) => p.stage, ''],
+  ];
+  return (
+    <div className="manse" role="table" aria-label="사주 만세력">
+      <div className="mrow head" role="row">
+        <span className="mlabel" role="columnheader" />
+        {pillars.map((p) => <span key={p.title} role="columnheader">{p.title}</span>)}
+      </div>
+      {rows.map(([label, render, empty]) => (
+        <div className={`mrow${label === '천간' || label === '지지' ? ' big' : ''}`} role="row" key={label}>
+          <span className="mlabel" role="rowheader">{label}</span>
+          {pillars.map((p) => (
+            <span key={p.title} role="cell">
+              {p.unknown && (label === '천간' || label === '지지')
+                ? <div className="ch empty"><b>?</b><small>모름</small></div>
+                : cell(p, render, empty)}
+            </span>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }
@@ -63,15 +81,16 @@ export default function HomePage() {
   }, [result]);
 
   const r = result;
-  const buy = () => navigate(`/checkout?birth=${encodeURIComponent(r.birthInfo)}`);
+  const buy = () =>
+    navigate(`/checkout?birth=${encodeURIComponent(r.birthInfo)}${r.chart ? `&chart=${encodeURIComponent(r.chart)}` : ''}`);
 
   return (
     <div className="home">
-      <header className="hero">
+      <header className="bar">
         <div className="hwrap">
-          <div className="brand"><span className="seal">命</span>사주</div>
-          <h1>여덟 글자로 읽는 나의 기질</h1>
-          <p>태어난 날과 시간을 넣으면 사주팔자, 오행 균형, 대운 흐름, 타고난 성향을 바로 풀어 드려요.</p>
+          <span className="seal">命</span>
+          <h1>사주 만세력</h1>
+          <span className="tagline">여덟 글자로 읽는 나의 기질</span>
         </div>
       </header>
 
@@ -108,19 +127,53 @@ export default function HomePage() {
           <div className="grid" style={{ marginTop: 6 }}>
             <label className="chk"><input type="checkbox" checked={form.unknownTime} onChange={set('unknownTime')} />시간을 몰라요</label>
             <label className="chk"><input type="checkbox" checked={form.leap} onChange={set('leap')} />음력 윤달이에요</label>
-            <label className="chk"><input type="checkbox" checked={form.trueSolar} onChange={set('trueSolar')} />진태양시 보정 (서울 경도)</label>
+            <label className="chk"><input type="checkbox" checked={form.trueSolar} onChange={set('trueSolar')} />정밀 보정 (서울 경도·계절 차이)</label>
             <button className="go" type="submit">사주 보기</button>
           </div>
           <p className="err" role="alert">{error}</p>
-          <p className="note">처음 화면은 예시 생년월일로 계산한 결과예요. 1900~2100년 생일을 넣을 수 있어요.</p>
+          <p className="note">처음 화면은 예시 생년월일로 계산한 결과예요. 1900~2100년 생일을 넣을 수 있어요. 태어난 시간은 한국 표준시와 실제 해 위치의 차이(약 30분)를 보정해서 계산해요.</p>
         </form>
       </section>
 
       <section className="res hwrap" aria-live="polite">
-        <p className="who">{r.who}</p>
+        <div className="who">
+          <b>{r.name ? `${r.name}님` : '사주 정보'}</b> <span>(만 {r.manAge}세)</span>
+          <div className="birth">{r.birthLine}</div>
+        </div>
+        <ManseTable pillars={r.pillars} />
+        <div className="summary">
+          <div>
+            {ELEMENTS.map((e) => (
+              <span key={e} className="el"><i style={{ background: ELEMENT_COLOR[e] }} />{ELEMENT_HANJA[e]} {r.counts[e]}</span>
+            ))}
+          </div>
+          <div>
+            공망 <span className="hj">[日] {hanjaOf(r.voids.day)}</span> <span className="hj">[年] {hanjaOf(r.voids.year)}</span>
+          </div>
+        </div>
+        <p className="legend">테두리가 강조된 글자가 나를 뜻하는 일간이에요. 십신과 12운성은 일간 기준이에요.</p>
+      </section>
+
+      {r.luck && (
+        <section className="hwrap luck">
+          <h3>대운 흐름</h3>
+          <p>10년마다 바뀌는 큰 운의 흐름이에요. 대운수 {r.luck.startAge}, {r.luck.forward ? '순행' : '역행'}이에요. 강조된 칸이 지금(만 {r.luck.age}세 무렵)의 대운이에요.</p>
+          <div className="steps" ref={stepsRef}>
+            {r.luck.pillars.map((p, i) => (
+              <div key={p.age} className={`st${i === r.luck.current ? ' now' : ''}`}>
+                <small className="age">{p.age}세{i === r.luck.current ? ' · 지금' : ''}</small>
+                <small>{p.stemTenGod}</small>
+                <b>{STEM_HANJA[p.pillar.heavenlyStem]}</b>
+                <b>{BRANCH_HANJA[p.pillar.earthlyBranch]}</b>
+                <small>{p.branchTenGod}</small>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="hwrap intro">
         <h2>{r.dayStem}{r.dayBranch}일주, {r.day.img}의 사람</h2>
-        <div className="pillars">{r.pillars.map((p) => <Pillar key={p.title} p={p} />)}</div>
-        <p className="legend">테두리가 강조된 글자가 나를 뜻하는 일간이에요. 칸 아래 글자는 일간 기준 십신이에요.</p>
       </section>
 
       <section className="hwrap two">
@@ -143,21 +196,6 @@ export default function HomePage() {
           <dl className="kv"><dt>강점</dt><dd>{r.day.good}</dd><dt>조심할 점</dt><dd>{r.day.care}</dd></dl>
         </div>
       </section>
-
-      {r.luck && (
-        <section className="hwrap luck">
-          <h3>대운 흐름</h3>
-          <p>10년마다 바뀌는 큰 운의 흐름이에요. {r.luck.startAge}세부터 {r.luck.forward ? '순행' : '역행'}으로 흘러가요. 강조된 칸이 지금(만 {r.luck.age}세 무렵)의 대운이에요.</p>
-          <div className="steps" ref={stepsRef}>
-            {r.luck.pillars.map((p, i) => (
-              <div key={p.age} className={`st${i === r.luck.current ? ' now' : ''}`}>
-                <b>{STEM_HANJA[p.pillar.heavenlyStem]}{BRANCH_HANJA[p.pillar.earthlyBranch]}</b>
-                <small>{p.age}세~{i === r.luck.current ? ' 지금' : ''}</small>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="year">
         <div className="hwrap">
