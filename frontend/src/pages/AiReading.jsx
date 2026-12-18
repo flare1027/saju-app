@@ -23,7 +23,7 @@ export default function AiReading({ orderId }) {
 
   return (
     <section className="paid ai">
-      <h1>5대 고전으로 보는 나의 사주</h1>
+      <h1>《자평진전》으로 보는 나의 사주</h1>
       {(state.status === 'STARTING' || state.status === 'GENERATING' || state.status === 'NONE') && (
         <p className="sub">명리학자가 풀이를 쓰고 있어요. 1~3분쯤 걸려요. 이 화면을 그대로 두세요.</p>
       )}
