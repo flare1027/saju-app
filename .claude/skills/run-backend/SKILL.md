@@ -21,7 +21,7 @@ description: 사주 앱 백엔드(Spring Boot) 서버를 JDK 17로 켜고 http:/
    - `False`이면 서버를 켜지 말고 멈춘다. 사용자에게 두 가지 방법을 안내한다.
      - **한 번만 등록 (추천):** 새 PowerShell 터미널에서 직접 실행. 등록 후 VS Code를 다시 켜야 적용된다.
        `[Environment]::SetEnvironmentVariable("TOSS_SECRET_KEY", "test_gsk_실제키", "User")`
-     - **직접 켜기:** cmd 터미널에서 `cd C:\workspace\saju-app\saju-app\backend` → `set TOSS_SECRET_KEY=test_gsk_실제키` → `gradlew.bat bootRun`
+     - **직접 켜기:** cmd 터미널에서 `cd C:\workspace\saju-app\backend` → `set TOSS_SECRET_KEY=test_gsk_실제키` → `gradlew.bat bootRun`
 3. JDK 17 경로를 찾는다. 이 컴퓨터에는 Java 8도 설치돼 있어서, 명시하지 않으면 Gradle이 Java 8로 실행되어 실패할 수 있다.
    ```powershell
    (Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory | Where-Object Name -like 'jdk-17*' | Select-Object -First 1).FullName
