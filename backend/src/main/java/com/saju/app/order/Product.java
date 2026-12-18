@@ -5,7 +5,7 @@ package com.saju.app.order;
  * (프론트에서 보낸 금액을 믿으면 개발자도구로 1원 결제가 가능해진다.)
  */
 public enum Product {
-    NEWYEAR_2027("2027 신년운세 전체 풀이", 990);
+    NEWYEAR_2027("2027 신년운세 전체 풀이", 2900);
 
     private final String displayName;
     private final long price;

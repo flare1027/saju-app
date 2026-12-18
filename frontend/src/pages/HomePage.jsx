@@ -213,8 +213,8 @@ export default function HomePage() {
             </div>
             <div className="cta">
               <div>
-                <button type="button" onClick={buy}>990원으로 전체 풀이 보기</button>
-                <small>재물 · 연애 · 직장 · 월별 흐름</small>
+                <button type="button" onClick={buy}>2,900원으로 전체 풀이 보기</button>
+                <small>재물 · 연애 · 직장 · 월별 흐름 + 《자평진전》으로 월지를 중심으로 풀이하는 사주 풀이 (A4 약 7장)</small>
               </div>
             </div>
           </div>
